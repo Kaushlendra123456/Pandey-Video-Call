@@ -1,0 +1,16 @@
+.navHeader { display: flex; align-items: center; gap: 8px; }
+.navHeader img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+.navToggle { display: none; background: none; border: none; color: #fff; font-size: 1.8rem; cursor: pointer; }
+
+@media (max-width: 800px) {
+  .landingPageContainer { height: auto; min-height: 100dvh; overflow-x: hidden; }
+  .landingPageContainer nav { position: relative; }
+  .navHeader h2 { font-size: 1.1rem; }
+  .navToggle { display: block; }
+  .landingPageContainer nav .navlist { display: none; }
+  .landingPageContainer nav .navlist.open { display: flex; flex-direction: column; position: absolute; top: 100%; right: 8px; z-index: 20; background: #1b1440; padding: 8px 20px; border-radius: 8px; }
+  .landingMainContainer { flex-direction: column; text-align: center; height: auto; padding: 24px 16px; gap: 24px; }
+  .landingMainContainer h1 { font-size: 2.2rem; }
+  .landingMainContainer p { font-size: 1.1rem; }
+  .landingMainContainer img { max-width: 100%; height: auto; }
+}

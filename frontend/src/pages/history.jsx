@@ -1,88 +1,32 @@
-import React, { useContext, useEffect, useState } from 'react'
-import { AuthContext } from '../contexts/AuthContext'
-import { useNavigate } from 'react-router-dom';
-import Card from '@mui/material/Card';
-import Box from '@mui/material/Box';
-import CardActions from '@mui/material/CardActions';
-import CardContent from '@mui/material/CardContent';
-import Button from '@mui/material/Button';
-import Typography from '@mui/material/Typography';
-import HomeIcon from '@mui/icons-material/Home';
+import React, { useContext, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { Button } from "@mui/material";
+import { AuthContext } from "../contexts/AuthContext";
+import withAuth from "../utils/withAuth";
+import Shell from "./Shell";
 
-import { IconButton } from '@mui/material';
-export default function History() {
-
-
+function History() {
     const { getHistoryOfUser } = useContext(AuthContext);
-
-    const [meetings, setMeetings] = useState([])
-
-
-    const routeTo = useNavigate();
+    const [meetings, setMeetings] = useState([]);
 
     useEffect(() => {
-        const fetchHistory = async () => {
-            try {
-                const history = await getHistoryOfUser();
-                setMeetings(history);
-            } catch {
-                // IMPLEMENT SNACKBAR
-            }
-        }
-
-        fetchHistory();
-    }, [])
-
-    let formatDate = (dateString) => {
-
-        const date = new Date(dateString);
-        const day = date.getDate().toString().padStart(2, "0");
-        const month = (date.getMonth() + 1).toString().padStart(2, "0")
-        const year = date.getFullYear();
-
-        return `${day}/${month}/${year}`
-
-    }
+        getHistoryOfUser()
+            .then((data) => setMeetings(Array.isArray(data) ? [...data].reverse() : []))
+            .catch(() => {});
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     return (
-        <div>
-
-            <IconButton onClick={() => {
-                routeTo("/home")
-            }}>
-                <HomeIcon />
-            </IconButton >
-            {
-                (meetings.length !== 0) ? meetings.map((e, i) => {
-                    return (
-
-                        <>
-
-
-                            <Card key={i} variant="outlined">
-
-
-                                <CardContent>
-                                    <Typography sx={{ fontSize: 14 }} color="text.secondary" gutterBottom>
-                                        Code: {e.meetingCode}
-                                    </Typography>
-
-                                    <Typography sx={{ mb: 1.5 }} color="text.secondary">
-                                        Date: {formatDate(e.date)}
-                                    </Typography>
-
-                                </CardContent>
-
-
-                            </Card>
-
-
-                        </>
-                    )
-                }) : <></>
-
-            }
-
-        </div>
-    )
+        <Shell title="Meeting history" text={meetings.length ? "Your recent meetings" : "No meetings yet."}
+            actions={<Button component={Link} to="/home" variant="outlined">Back</Button>}>
+            {meetings.map((m) => (
+                <div className="row" key={m._id}>
+                    <b>{m.meetingCode}</b>
+                    <span>{new Date(m.date).toLocaleString("en-IN")}</span>
+                </div>
+            ))}
+        </Shell>
+    );
 }
+
+export default withAuth(History);

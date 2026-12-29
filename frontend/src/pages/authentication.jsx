@@ -1,175 +1,121 @@
-import * as React from 'react';
-import Avatar from '@mui/material/Avatar';
-import Button from '@mui/material/Button';
-import CssBaseline from '@mui/material/CssBaseline';
-import TextField from '@mui/material/TextField';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import Checkbox from '@mui/material/Checkbox';
-import Link from '@mui/material/Link';
-import Paper from '@mui/material/Paper';
-import Box from '@mui/material/Box';
-import Grid from '@mui/material/Grid';
-import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
-import Typography from '@mui/material/Typography';
-import { createTheme, ThemeProvider } from '@mui/material/styles';
-import { AuthContext } from '../contexts/AuthContext';
-import { Snackbar } from '@mui/material';
+import * as React from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { TextField, Button, IconButton, InputAdornment, Alert } from "@mui/material";
+import Visibility from "@mui/icons-material/Visibility";
+import VisibilityOff from "@mui/icons-material/VisibilityOff";
+import { AuthContext } from "../contexts/AuthContext";
+import "../styles/auth.css";
 
+const RULES = [
+    ["At least 8 characters", (p) => p.length >= 8],
+    ["One uppercase letter (A-Z)", (p) => /[A-Z]/.test(p)],
+    ["One lowercase letter (a-z)", (p) => /[a-z]/.test(p)],
+    ["One number (0-9)", (p) => /\d/.test(p)],
+    ["One special character (@, #, ! etc.)", (p) => /[^A-Za-z0-9\s]/.test(p)],
+];
 
-
-// TODO remove, this demo shouldn't need to reset the theme.
-
-const defaultTheme = createTheme();
+const EMPTY = { name: "", email: "", username: "", password: "" };
 
 export default function Authentication() {
-
-    
-
-    const [username, setUsername] = React.useState();
-    const [password, setPassword] = React.useState();
-    const [name, setName] = React.useState();
-    const [error, setError] = React.useState();
-    const [message, setMessage] = React.useState();
-
-
-    const [formState, setFormState] = React.useState(0);
-
-    const [open, setOpen] = React.useState(false)
-
-
+    const [params, setParams] = useSearchParams();
+    const isSignup = params.get("mode") === "signup";
+    const [form, setForm] = React.useState(EMPTY);
+    const [show, setShow] = React.useState(false);
+    const [error, setError] = React.useState("");
+    const [success, setSuccess] = React.useState("");
+    const [loading, setLoading] = React.useState(false);
     const { handleRegister, handleLogin } = React.useContext(AuthContext);
 
-    let handleAuth = async () => {
+    const change = (e) => { setForm({ ...form, [e.target.name]: e.target.value }); setError(""); };
+    const switchMode = (signup) => { setParams(signup ? { mode: "signup" } : {});};
+
+    const validate = () => {
+        if (isSignup) {
+            if (form.name.trim().length < 2) return "Please enter your full name.";
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) return "Please enter a valid email address.";
+            if (!/^[A-Za-z0-9_]{3,20}$/.test(form.username.trim())) return "Username: 3-20 letters, numbers or _ only.";
+            if (!RULES.every(([, ok]) => ok(form.password))) return "Password does not meet all the rules.";
+        } else if (!form.username.trim() || !form.password) {
+            return "Enter your username and password.";
+        }
+        return "";
+    };
+
+    const submit = async (e) => {
+        e.preventDefault();
+        const problem = validate();
+        if (problem) return setError(problem);
+        setLoading(true);
+        setSuccess("");
         try {
-            if (formState === 0) {
-
-                let result = await handleLogin(username, password)
-
-
-            }
-            if (formState === 1) {
-                let result = await handleRegister(name, username, password);
-                console.log(result);
-                setUsername("");
-                setMessage(result);
-                setOpen(true);
-                setError("")
-                setFormState(0)
-                setPassword("")
+            if (isSignup) {
+                await handleRegister(form.name.trim(), form.email.trim(), form.username.trim(), form.password);
+                switchMode(false);
+                setSuccess("Account created. Log in with your username and password.");
+            } else {
+                await handleLogin(form.username.trim(), form.password);
             }
         } catch (err) {
-
-            console.log(err);
-            let message = (err.response.data.message);
-            setError(message);
+            setError(err.response?.data?.message || "Unable to reach the server. Please try again.");
+        } finally {
+            setLoading(false);
         }
-    }
+    };
 
+    const field = (name, label, extra = {}) => (
+        <TextField fullWidth required margin="dense" name={name} label={label} value={form[name]} onChange={change} {...extra} />
+    );
 
     return (
-        <ThemeProvider theme={defaultTheme}>
-            <Grid container component="main" sx={{ height: '100vh' }}>
-                <CssBaseline />
-                <Grid
-                    item
-                    xs={false}
-                    sm={4}
-                    md={7}
-                    sx={{
-                        backgroundImage: 'url(https://source.unsplash.com/random?wallpapers)',
-                        backgroundRepeat: 'no-repeat',
-                        backgroundColor: (t) =>
-                            t.palette.mode === 'light' ? t.palette.grey[50] : t.palette.grey[900],
-                        backgroundSize: 'cover',
-                        backgroundPosition: 'center',
-                    }}
-                />
-                <Grid item xs={12} sm={8} md={5} component={Paper} elevation={6} square>
-                    <Box
-                        sx={{
-                            my: 8,
-                            mx: 4,
-                            display: 'flex',
-                            flexDirection: 'column',
-                            alignItems: 'center',
-                        }}
-                    >
-                        <Avatar sx={{ m: 1, bgcolor: 'secondary.main' }}>
-                            <LockOutlinedIcon />
-                        </Avatar>
-
-
-                        <div>
-                            <Button variant={formState === 0 ? "contained" : ""} onClick={() => { setFormState(0) }}>
-                                Sign In
-                            </Button>
-                            <Button variant={formState === 1 ? "contained" : ""} onClick={() => { setFormState(1) }}>
-                                Sign Up
-                            </Button>
-                        </div>
-
-                        <Box component="form" noValidate sx={{ mt: 1 }}>
-                            {formState === 1 ? <TextField
-                                margin="normal"
-                                required
-                                fullWidth
-                                id="username"
-                                label="Full Name"
-                                name="username"
-                                value={name}
-                                autoFocus
-                                onChange={(e) => setName(e.target.value)}
-                            /> : <></>}
-
-                            <TextField
-                                margin="normal"
-                                required
-                                fullWidth
-                                id="username"
-                                label="Username"
-                                name="username"
-                                value={username}
-                                autoFocus
-                                onChange={(e) => setUsername(e.target.value)}
-
-                            />
-                            <TextField
-                                margin="normal"
-                                required
-                                fullWidth
-                                name="password"
-                                label="Password"
-                                value={password}
-                                type="password"
-                                onChange={(e) => setPassword(e.target.value)}
-
-                                id="password"
-                            />
-
-                            <p style={{ color: "red" }}>{error}</p>
-
-                            <Button
-                                type="button"
-                                fullWidth
-                                variant="contained"
-                                sx={{ mt: 3, mb: 2 }}
-                                onClick={handleAuth}
-                            >
-                                {formState === 0 ? "Login " : "Register"}
-                            </Button>
-
-                        </Box>
-                    </Box>
-                </Grid>
-            </Grid>
-
-            <Snackbar
-
-                open={open}
-                autoHideDuration={4000}
-                message={message}
-            />
-
-        </ThemeProvider>
+        <main className="auth">
+            <aside className="auth-side">
+                <img src="/pandey-video-logo.jpg" alt="" />
+                <h2>Pandey Video Call</h2>
+                <p>Meet face to face from your browser, on laptop or phone.</p>
+                <ul>
+                    <li>Video and audio calls with a meeting code</li>
+                    <li>In-call chat and screen sharing</li>
+                    <li>Your meeting history in one place</li>
+                </ul>
+            </aside>
+            <section className="auth-panel">
+                <form className="auth-form" onSubmit={submit} noValidate>
+                    <Link to="/" className="auth-brand"><img src="/pandey-video-logo.jpg" alt="" />Pandey Video Call</Link>
+                    <h1>{isSignup ? "Create your account" : "Welcome back"}</h1>
+                    <p>{isSignup ? "Sign up with your email and choose a username." : "Log in with your username and password."}</p>
+                    {success && <Alert severity="success">{success}</Alert>}
+                    {error && <Alert severity="error">{error}</Alert>}
+                    {isSignup && field("name", "Full name", { autoComplete: "name" })}
+                    {isSignup && field("email", "Email", { type: "email", autoComplete: "email" })}
+                    {field("username", "Username", { autoComplete: "username" })}
+                    {field("password", "Password", {
+                        type: show ? "text" : "password",
+                        autoComplete: isSignup ? "new-password" : "current-password",
+                        InputProps: {
+                            endAdornment: (
+                                <InputAdornment position="end">
+                                    <IconButton aria-label={show ? "Hide password" : "Show password"} onClick={() => setShow(!show)} edge="end">
+                                        {show ? <VisibilityOff /> : <Visibility />}
+                                    </IconButton>
+                                </InputAdornment>
+                            ),
+                        },
+                    })}
+                    {isSignup && (
+                        <ul className="auth-rules">
+                            {RULES.map(([text, ok]) => (
+                                <li key={text} className={ok(form.password) ? "ok" : ""}>{ok(form.password) ? "✓" : "○"} {text}</li>
+                            ))}
+                        </ul>
+                    )}
+                    <Button type="submit" variant="contained" size="large" fullWidth disabled={loading} sx={{ mt: 2 }}>
+                        {loading ? "Please wait..." : isSignup ? "Create account" : "Log in"}
+                    </Button>
+                    <Button fullWidth onClick={() => switchMode(!isSignup)} sx={{ mt: 1 }}>
+                        {isSignup ? "Already have an account? Log in" : "New here? Create an account"}
+                    </Button>
+                </form>
+            </section>
+        </main>
     );
 }

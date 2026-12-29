@@ -1,0 +1,18 @@
+.home { min-height: 100vh; text-align: left; background: radial-gradient(circle at 85% 10%, #2a1f5c, #07060f 55%); color: #fff; }
+.home header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 20px; border-bottom: 1px solid #ffffff1a; }
+.brand { display: flex; align-items: center; gap: 8px; color: #fff; font-weight: 700; text-decoration: none; }
+.brand img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+.home main { max-width: 480px; margin: 0 auto; padding: 32px 16px; }
+.home main.split { max-width: 980px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+.card { padding: 24px; border-radius: 16px; background: #15132bcc; border: 1px solid #ffffff1a; }
+.card h1 { margin: 0 0 4px; font-size: 1.7rem; }
+.meetingBox { display: flex; flex-direction: column; gap: 12px; }
+.invite { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 12px; border: 1px dashed #ff9839; border-radius: 12px; }
+.invite strong { width: 100%; text-align: center; font-size: 2rem; letter-spacing: 8px; color: #ff9839; }
+.step { display: flex; gap: 14px; }
+.step > span { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: #ff9839; color: #111; font-weight: 700; }
+.step p { margin: 4px 0 20px; color: #b9b6d3; }
+.who { display: flex; flex-direction: column; padding: 8px 16px; min-width: 220px; }
+.who span { font-size: 0.85rem; color: #b9b6d3; }
+.row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 12px 0; border-bottom: 1px solid #ffffff1a; }
+@media (max-width: 800px) { .home main.split { grid-template-columns: 1fr; } }
